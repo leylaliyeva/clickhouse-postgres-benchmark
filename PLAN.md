@@ -8,13 +8,15 @@ Build a fully reproducible benchmark comparing PostgreSQL and ClickHouse on iden
 
 ## Ground rules (apply to every phase)
 
-- Both databases run via Docker Compose with **pinned image tags** and **identical CPU/memory limits**.
+- Both databases run via Docker Compose with **pinned image tags** and **identical CPU/memory limits**. "Pinned" means: check what the actual **latest stable** release of each engine is *at setup time*, then pin that exact tag (record the resolved digest in `results/environment.txt`). Do not pin an arbitrary older version for convenience — the assignment requires latest stable, not just reproducible.
 - Data is generated **once** with a **fixed random seed**, written to CSV, and the **same files** are loaded into both DBs. Never generate per-database.
 - Tuning policy: **Option B (reasonable, symmetric, disclosed)** — PostgreSQL gets indexes on FK columns + timestamp and tuned `shared_buffers`/`work_mem`; ClickHouse gets a deliberate `ORDER BY` key. Every tuning choice must be written down in `REPORT.md` under "Methodology".
 - Raw timings are saved to `results/*.csv` — never only printed.
 - `data/` is in `.gitignore`; `results/` from the final run is committed.
 - Keep code simple and heavily commented — the author must be able to explain every line in a defense session.
 - Python only (stdlib + `numpy`, `psycopg2-binary`, `clickhouse-connect`, `matplotlib`). Pin versions in `requirements.txt`.
+- Do not copy query sets from existing benchmarks (TPC-H, ClickBench, Star Schema Benchmark). You may study them for inspiration, but cite anything that influenced a query's design in `sql/queries/catalog.md`.
+- The deliverable is **a link to a Git repository**, not just a local checkout — see Phase 0 and Phase 7 for when to `git init`/commit/push.
 
 ## Repository layout (create in Phase 0)
 
@@ -45,12 +47,14 @@ Build a fully reproducible benchmark comparing PostgreSQL and ClickHouse on iden
 
 ## Phase 0 — Scaffold
 
-1. Create the directory layout above, `.gitignore` (`data/`, `__pycache__/`, `.venv/`), `requirements.txt`, empty `README.md` and `REPORT.md` stubs.
+1. Create the directory layout above, `.gitignore` (`data/`, `__pycache__/`, `.venv/`), `requirements.txt`, empty `README.md` and `REPORT.md` stubs. `git init` the project now (see the Git-scope note below), even though the first real commit doesn't happen until Phase 7.
 2. Write `docker-compose.yml`:
-   - `postgres` service: pinned tag (e.g. `postgres:17.x`), env for db/user/password, volume for pgdata, healthcheck via `pg_isready`.
-   - `clickhouse` service: pinned tag (e.g. `clickhouse/clickhouse-server:25.x`), healthcheck via HTTP ping on 8123.
+   - `postgres` service: check the actual latest stable PostgreSQL release right now and pin that exact tag (do not default to a remembered version number — it goes stale), env for db/user/password, volume for pgdata, healthcheck via `pg_isready`.
+   - `clickhouse` service: same — check the actual latest stable ClickHouse release and pin that exact tag, healthcheck via HTTP ping on 8123.
    - Both: `cpus: 4`, `mem_limit: 8g` (adjust to host, but keep **identical**).
 3. Write the `Makefile` with targets: `up`, `generate`, `load`, `validate`, `benchmark`, `report`, `down`, `clean`, `all` (runs everything in order). Targets that need the DBs must wait for healthchecks.
+
+**Git-scope note:** if this project directory sits inside a larger pre-existing Git repository (e.g. a personal Desktop/Documents tree tracked at a much higher level), do not commit into that repo. Either confirm the outer repo's scope with the user first, or `git init` a standalone repository scoped to this project directory alone — never run a broad `git add` from a directory whose repo root you haven't checked.
 
 **Verify:** `make up` starts both containers healthy; `make down` tears them down.
 
@@ -86,7 +90,7 @@ Write `sql/postgres_ddl.sql` and `sql/clickhouse_ddl.sql` with **identical colum
 
 ## Phase 3 — Loading + validation
 
-1. Load the **same CSVs** into both: Postgres via `COPY`, ClickHouse via `clickhouse-client --query "INSERT ... FORMAT CSVWithNames"` (or clickhouse-connect insert). Time each load and append to `results/load_times.csv`.
+1. Load the **same CSVs** into both: Postgres via `COPY`, ClickHouse via `clickhouse-client --query "INSERT ... FORMAT CSVWithNames"` (or clickhouse-connect insert). Time each load and append to `results/load_times.csv`. This isn't just data collection — the assignment calls out ingestion speed as "itself an interesting finding," so Phase 6 must actually *discuss* these numbers in `REPORT.md`, not just capture them to a CSV nobody reads.
 2. Create Postgres indexes after loading; `ANALYZE` Postgres, no special post-step for ClickHouse beyond waiting for merges.
 3. `scripts/validate.py`: for every table, compare across both DBs: `COUNT(*)`, `SUM(passengers)`, `SUM(distance_km)`, `SUM(dep_delay_min)` (tolerance 1e-6 relative for floats), `MIN/MAX(departure_ts)`, and `COUNT(DISTINCT aircraft_id)`. Exit nonzero with a loud diff on any mismatch.
 
@@ -115,7 +119,7 @@ Create `sql/queries/qN_pg.sql` and `qN_ch.sql`, semantically identical. Also cre
 - Per query: 1 cold run (record separately), then 5 warm runs, client-side wall-clock timing, same method for both DBs.
 - Output `results/raw_timings.csv` with columns: `db, query, run_type (cold|warm), run_index, seconds, rows_returned, timestamp`.
 - Also capture `EXPLAIN ANALYZE` (Postgres) and `EXPLAIN` + `system.query_log` stats (ClickHouse) for Q1, Q5, Q8 into `results/explains/`.
-- Record environment into `results/environment.txt`: host CPU/RAM/disk info, OS, Docker version, exact image digests.
+- Record environment into `results/environment.txt`: host CPU model, RAM, **disk type (SSD/HDD, not just capacity)**, OS, Docker version, exact image digests. Disk type is easy to forget since `shutil.disk_usage`-style capacity checks don't give it to you — get it explicitly (e.g. `diskutil info /` on macOS, `lsblk -dn -o ROTA` on Linux).
 
 **Verify:** `make benchmark` completes and `raw_timings.csv` has 8 queries × 2 DBs × (1 cold + 5 warm) rows.
 
@@ -129,6 +133,12 @@ Create `sql/queries/qN_pg.sql` and `qN_ch.sql`, semantically identical. Also cre
 
 Then draft `REPORT.md` sections per the assignment: environment, schema diagram (Mermaid), methodology (tuning disclosure!), query catalog with hypotheses, results table, charts, analysis of Q1/Q5/Q8 referencing the EXPLAIN evidence, a nuanced verdict, and limitations (single node, synthetic data, no concurrency, Docker overhead, client-side timing). Mark clearly which hypotheses were wrong.
 
+The methodology section specifically must also cover two things that are easy to silently skip because no script *fails* without them:
+- **Why median over mean.** State the reason explicitly (median is robust to a single outlier run — a stray OS scheduling hiccup, a background process — while a mean of only 5 samples gets visibly pulled by one bad run). If `raw_timings.csv` happens to contain a real outlier warm run for some query, use it as a concrete example instead of an abstract one.
+- **Load times as their own finding**, separate from the query benchmarks (per Phase 3) — report the actual numbers from `results/load_times.csv` (COPY/insert time, plus Postgres' post-load index-build time) and interpret them, not just link to the file.
+
+The Q1/Q5/Q8 analysis should explicitly reach for the architectural vocabulary the assignment asks for where it applies: columnar storage, vectorized execution, indexes, join strategies, compression — not just "ClickHouse was faster here."
+
 **Verify:** `make report` regenerates the table and charts from `raw_timings.csv` alone.
 
 ## Phase 7 — Final polish
@@ -136,14 +146,21 @@ Then draft `REPORT.md` sections per the assignment: environment, schema diagram 
 1. Write `README.md`: prerequisites, one-command reproduction, expected runtime, layout overview.
 2. Wipe everything (`make down && make clean`) and run `make all` from scratch on a clean checkout. Fix anything that breaks.
 3. Confirm committed: raw timings, charts, explains, environment file. Confirm gitignored: `data/`.
+4. Commit and **push to a remote** (e.g. GitHub) — the assignment asks you to "submit a link to a Git repository," so a local-only commit isn't a finished deliverable. Confirm the pushed repo actually contains what step 3 checked (clone it fresh, or at minimum diff `git log`/`git status` against what's expected) before calling this done.
 
 ## Definition of done checklist
 
 - [ ] `make all` works end-to-end on a clean machine with Docker + Python
-- [ ] Identical data in both DBs, `make validate` proves it and fails loudly on mismatch
+- [ ] Identical data in both DBs, `make validate` proves it and fails loudly on mismatch (test this — deliberately corrupt a row and confirm it's caught, then restore it)
 - [ ] 8 queries covering all required categories, hypotheses written before measurement
 - [ ] 5+ warm runs + cold run per query, median reported, isolation respected
+- [ ] REPORT.md explains *why* median is reported over mean, not just reports it
+- [ ] Load times documented **and discussed** in REPORT.md as a finding separate from the query benchmarks
 - [ ] Tuning fully disclosed and symmetric in spirit
+- [ ] PostgreSQL and ClickHouse images are the actual latest stable release as of setup time, pinned, with digests recorded — not just "pinned to something reasonably recent"
+- [ ] Environment record includes disk type (SSD/HDD), not only capacity
 - [ ] Raw timings + environment record committed
-- [ ] REPORT.md complete with 2+ charts and EXPLAIN-based analysis of ≥3 queries
+- [ ] Repository pushed to a remote (not just committed locally) — a link to it is the actual deliverable
+- [ ] REPORT.md complete with 2+ charts and EXPLAIN-based analysis of ≥3 queries, using architectural vocabulary (columnar storage, vectorized execution, indexes, join strategies, compression) where it applies
+- [ ] No query copied from TPC-H/ClickBench/SSB without citation in `sql/queries/catalog.md`
 - [ ] Every script commented well enough for the author to defend line-by-line
