@@ -6,7 +6,7 @@
 # true resource isolation during timed queries.
 services:
   postgres:
-    image: postgres:17.2
+    image: postgres:18.4
     container_name: bench_postgres
     environment:
       POSTGRES_DB: bench
@@ -32,7 +32,11 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      # postgres:18+ restructured its data layout: it wants a single mount at
+      # /var/lib/postgresql (it places the actual data in a version-specific
+      # subdirectory itself, to support in-place pg_upgrade --link) rather
+      # than the pre-18 convention of mounting directly at .../data.
+      - pgdata:/var/lib/postgresql
     cpus: 3
     mem_limit: 3g
     healthcheck:
@@ -42,7 +46,7 @@ services:
       retries: 20
 
   clickhouse:
-    image: clickhouse/clickhouse-server:24.8.14
+    image: clickhouse/clickhouse-server:26.6.1.1193
     container_name: bench_clickhouse
     environment:
       CLICKHOUSE_DB: bench

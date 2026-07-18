@@ -52,7 +52,7 @@ CH_CONF = dict(
 
 # Pinned image tags from docker-compose.yml -- kept here too so
 # environment.txt can record the exact digests actually benchmarked.
-IMAGES = ["postgres:17.2", "clickhouse/clickhouse-server:24.8.14"]
+IMAGES = ["postgres:18.4", "clickhouse/clickhouse-server:26.6.1.1193"]
 
 WARM_RUNS = 5
 EXPLAIN_QUERY_IDS = [1, 5, 8]

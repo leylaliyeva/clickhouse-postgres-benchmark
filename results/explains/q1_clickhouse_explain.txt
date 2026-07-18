@@ -5,4 +5,4 @@ Expression ((Project names + Projection))
       ReadFromMergeTree (bench.fact_flights)
 
 system.query_log (read_rows, read_bytes, memory_usage, query_duration_ms):
-(10000000, 140000000, 65544, 27)
+(10000000, 140000000, 7706092, 45)

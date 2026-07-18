@@ -48,7 +48,7 @@ a machine that doesn't have them cached yet.
 
 ```
 .
-├── docker-compose.yml   # pinned postgres:17.2 + clickhouse:24.8.14, identical limits
+├── docker-compose.yml   # pinned postgres:18.4 + clickhouse:26.6.1.1193, identical limits
 ├── Makefile             # up/generate/load/validate/check-queries/benchmark/report/down/clean/all
 ├── requirements.txt     # pinned: numpy, psycopg2-binary, clickhouse-connect, matplotlib
 ├── REPORT.md            # the actual write-up: methodology, results, analysis, verdict

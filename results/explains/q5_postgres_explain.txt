@@ -1,61 +1,61 @@
-Finalize GroupAggregate  (cost=263164.40..263280.25 rows=420 width=67) (actual time=2277.558..2282.511 rows=560 loops=1)
+Finalize GroupAggregate  (cost=263173.27..263311.03 rows=420 width=67) (actual time=2406.739..2411.117 rows=560.00 loops=1)
   Group Key: al.alliance, ap.region, ac.manufacturer, d.quarter
-  Buffers: shared hit=98096 read=15798 written=1
-  ->  Gather Merge  (cost=263164.40..263262.40 rows=840 width=67) (actual time=2277.546..2282.196 rows=1680 loops=1)
+  Buffers: shared hit=97405 read=16545 written=307
+  ->  Gather Merge  (cost=263173.27..263290.66 rows=1008 width=67) (actual time=2406.721..2410.711 rows=1680.00 loops=1)
         Workers Planned: 2
         Workers Launched: 2
-        Buffers: shared hit=98096 read=15798 written=1
-        ->  Sort  (cost=262164.37..262165.42 rows=420 width=67) (actual time=2270.372..2270.392 rows=560 loops=3)
+        Buffers: shared hit=97405 read=16545 written=307
+        ->  Sort  (cost=262173.24..262174.29 rows=420 width=67) (actual time=2400.270..2400.299 rows=560.00 loops=3)
               Sort Key: al.alliance, ap.region, ac.manufacturer, d.quarter
               Sort Method: quicksort  Memory: 76kB
-              Buffers: shared hit=98096 read=15798 written=1
+              Buffers: shared hit=97405 read=16545 written=307
               Worker 0:  Sort Method: quicksort  Memory: 76kB
               Worker 1:  Sort Method: quicksort  Memory: 76kB
-              ->  Partial HashAggregate  (cost=262141.87..262146.07 rows=420 width=67) (actual time=2269.902..2269.953 rows=560 loops=3)
+              ->  Partial HashAggregate  (cost=262150.74..262154.94 rows=420 width=67) (actual time=2399.794..2399.848 rows=560.00 loops=3)
                     Group Key: al.alliance, ap.region, ac.manufacturer, d.quarter
-                    Batches: 1  Memory Usage: 169kB
-                    Buffers: shared hit=98068 read=15796 written=1
-                    Worker 0:  Batches: 1  Memory Usage: 169kB
-                    Worker 1:  Batches: 1  Memory Usage: 169kB
-                    ->  Hash Join  (cost=248.45..199634.65 rows=4167148 width=33) (actual time=9.808..1667.264 rows=3333333 loops=3)
+                    Batches: 1  Memory Usage: 177kB
+                    Buffers: shared hit=97376 read=16544 written=307
+                    Worker 0:  Batches: 1  Memory Usage: 177kB
+                    Worker 1:  Batches: 1  Memory Usage: 177kB
+                    ->  Hash Join  (cost=274.45..199650.74 rows=4166667 width=33) (actual time=11.115..1761.773 rows=3333333.33 loops=3)
                           Hash Cond: (f.date_id = d.date_id)
-                          Buffers: shared hit=98068 read=15796 written=1
-                          ->  Hash Join  (cost=226.00..188610.02 rows=4167148 width=35) (actual time=1.025..1337.865 rows=3333333 loops=3)
+                          Buffers: shared hit=97376 read=16544 written=307
+                          ->  Hash Join  (cost=252.00..188627.38 rows=4166667 width=35) (actual time=1.074..1421.278 rows=3333333.33 loops=3)
                                 Hash Cond: (f.aircraft_id = ac.aircraft_id)
-                                Buffers: shared hit=98028 read=15796 written=1
-                                ->  Hash Join  (cost=75.50..177511.49 rows=4167148 width=32) (actual time=0.363..982.070 rows=3333333 loops=3)
+                                Buffers: shared hit=97358 read=16544 written=307
+                                ->  Hash Join  (cost=75.50..177504.11 rows=4166667 width=32) (actual time=0.391..1021.336 rows=3333333.33 loops=3)
                                       Hash Cond: (f.origin_airport_id = ap.airport_id)
-                                      Buffers: shared hit=97952 read=15758
-                                      ->  Hash Join  (cost=6.50..166480.54 rows=4167148 width=28) (actual time=0.055..621.834 rows=3333333 loops=3)
+                                      Buffers: shared hit=97230 read=16480 written=307
+                                      ->  Hash Join  (cost=6.50..166474.43 rows=4166667 width=28) (actual time=0.097..673.615 rows=3333333.33 loops=3)
                                             Hash Cond: (f.airline_id = al.airline_id)
-                                            Buffers: shared hit=97904 read=15734
-                                            ->  Parallel Seq Scan on fact_flights f  (cost=0.00..155303.48 rows=4167148 width=22) (actual time=0.017..179.119 rows=3333333 loops=3)
-                                                  Buffers: shared hit=97898 read=15734
-                                            ->  Hash  (cost=4.00..4.00 rows=200 width=14) (actual time=0.030..0.031 rows=200 loops=3)
+                                            Buffers: shared hit=97182 read=16456 written=307
+                                            ->  Parallel Seq Scan on fact_flights f  (cost=0.00..155298.67 rows=4166667 width=22) (actual time=0.050..214.761 rows=3333333.33 loops=3)
+                                                  Buffers: shared hit=97176 read=16456 written=307
+                                            ->  Hash  (cost=4.00..4.00 rows=200 width=14) (actual time=0.041..0.042 rows=200.00 loops=3)
                                                   Buckets: 1024  Batches: 1  Memory Usage: 16kB
                                                   Buffers: shared hit=6
-                                                  ->  Seq Scan on dim_airline al  (cost=0.00..4.00 rows=200 width=14) (actual time=0.007..0.018 rows=200 loops=3)
+                                                  ->  Seq Scan on dim_airline al  (cost=0.00..4.00 rows=200 width=14) (actual time=0.017..0.028 rows=200.00 loops=3)
                                                         Buffers: shared hit=6
-                                      ->  Hash  (cost=44.00..44.00 rows=2000 width=12) (actual time=0.303..0.304 rows=2000 loops=3)
+                                      ->  Hash  (cost=44.00..44.00 rows=2000 width=12) (actual time=0.288..0.289 rows=2000.00 loops=3)
                                             Buckets: 2048  Batches: 1  Memory Usage: 106kB
                                             Buffers: shared hit=48 read=24
-                                            ->  Seq Scan on dim_airport ap  (cost=0.00..44.00 rows=2000 width=12) (actual time=0.011..0.174 rows=2000 loops=3)
+                                            ->  Seq Scan on dim_airport ap  (cost=0.00..44.00 rows=2000 width=12) (actual time=0.023..0.164 rows=2000.00 loops=3)
                                                   Buffers: shared hit=48 read=24
-                                ->  Hash  (cost=88.00..88.00 rows=5000 width=11) (actual time=0.651..0.652 rows=5000 loops=3)
+                                ->  Hash  (cost=114.00..114.00 rows=5000 width=11) (actual time=0.668..0.668 rows=5000.00 loops=3)
                                       Buckets: 8192  Batches: 1  Memory Usage: 279kB
-                                      Buffers: shared hit=76 read=38 written=1
-                                      ->  Seq Scan on dim_aircraft ac  (cost=0.00..88.00 rows=5000 width=11) (actual time=0.007..0.294 rows=5000 loops=3)
-                                            Buffers: shared hit=76 read=38 written=1
-                          ->  Hash  (cost=13.31..13.31 rows=731 width=6) (actual time=8.774..8.774 rows=731 loops=3)
+                                      Buffers: shared hit=128 read=64
+                                      ->  Seq Scan on dim_aircraft ac  (cost=0.00..114.00 rows=5000 width=11) (actual time=0.022..0.316 rows=5000.00 loops=3)
+                                            Buffers: shared hit=128 read=64
+                          ->  Hash  (cost=13.31..13.31 rows=731 width=6) (actual time=10.036..10.036 rows=731.00 loops=3)
                                 Buckets: 1024  Batches: 1  Memory Usage: 37kB
                                 Buffers: shared hit=18
-                                ->  Seq Scan on dim_date d  (cost=0.00..13.31 rows=731 width=6) (actual time=8.684..8.726 rows=731 loops=3)
+                                ->  Seq Scan on dim_date d  (cost=0.00..13.31 rows=731 width=6) (actual time=9.944..9.984 rows=731.00 loops=3)
                                       Buffers: shared hit=18
 Planning:
-  Buffers: shared hit=27 read=31
-Planning Time: 0.946 ms
+  Buffers: shared hit=23 read=31
+Planning Time: 2.190 ms
 JIT:
-  Functions: 123
+  Functions: 129
   Options: Inlining false, Optimization false, Expressions true, Deforming true
-  Timing: Generation 2.154 ms (Deform 0.980 ms), Inlining 0.000 ms, Optimization 1.146 ms, Emission 24.988 ms, Total 28.289 ms
-Execution Time: 2283.259 ms
+  Timing: Generation 2.253 ms (Deform 0.903 ms), Inlining 0.000 ms, Optimization 1.156 ms, Emission 28.837 ms, Total 32.247 ms
+Execution Time: 2411.999 ms

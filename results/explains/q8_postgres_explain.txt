@@ -1,15 +1,14 @@
-Sort  (cost=7280.30..7285.28 rows=1993 width=52) (actual time=2.059..2.116 rows=1982 loops=1)
+Sort  (cost=7276.81..7281.79 rows=1992 width=52) (actual time=2.463..2.524 rows=1982.00 loops=1)
   Sort Key: departure_ts
   Sort Method: quicksort  Memory: 203kB
   Buffers: shared hit=1969
-  ->  Bitmap Heap Scan on fact_flights  (cost=23.88..7171.07 rows=1993 width=52) (actual time=0.243..1.900 rows=1982 loops=1)
+  ->  Bitmap Heap Scan on fact_flights  (cost=23.87..7167.65 rows=1992 width=52) (actual time=0.249..2.280 rows=1982.00 loops=1)
         Recheck Cond: (aircraft_id = 2500)
         Heap Blocks: exact=1964
         Buffers: shared hit=1969
-        ->  Bitmap Index Scan on idx_fact_flights_aircraft_id  (cost=0.00..23.38 rows=1993 width=0) (actual time=0.103..0.104 rows=1982 loops=1)
+        ->  Bitmap Index Scan on idx_fact_flights_aircraft_id  (cost=0.00..23.37 rows=1992 width=0) (actual time=0.109..0.109 rows=1982.00 loops=1)
               Index Cond: (aircraft_id = 2500)
+              Index Searches: 1
               Buffers: shared hit=5
-Planning:
-  Buffers: shared hit=3 read=1
-Planning Time: 0.086 ms
-Execution Time: 2.164 ms
+Planning Time: 0.062 ms
+Execution Time: 2.576 ms
