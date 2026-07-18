@@ -1,0 +1,12 @@
+generated_at: 2026-07-18T13:20:42.733786
+os: macOS-26.5.1-arm64-arm-64bit
+machine: arm64
+python: 3.12.3
+cpu_count: 11
+cpu_brand: Apple M3 Pro
+ram_total: 19.3 GB
+disk_total: 494.4 GB
+disk_free: 229.5 GB
+docker_version: Docker version 29.5.3, build d1c06ef
+image_digest[postgres:17.2]: postgres@sha256:3267c505060a0052e5aa6e5175a7b41ab6b04da2f8c4540fc6e98a37210aa2d3
+image_digest[clickhouse/clickhouse-server:24.8.14]: clickhouse/clickhouse-server@sha256:1ffa82edee000a42c09313bd9f1293d94c570aee74babc1b3ca9983a35fa597b

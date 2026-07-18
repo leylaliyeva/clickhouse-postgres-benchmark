@@ -1,0 +1,13 @@
+db,table,step,seconds,rows
+postgres,dim_airline,copy,0.0015,200
+postgres,dim_aircraft,copy,0.0105,5000
+postgres,dim_airport,copy,0.0066,2000
+postgres,dim_date,copy,0.0029,731
+postgres,fact_flights,copy,12.8308,10000000
+postgres,fact_flights,create_indexes,8.3311,
+postgres,all_tables,analyze,0.2138,
+clickhouse,dim_airline,insert,0.0043,200
+clickhouse,dim_aircraft,insert,0.0067,5000
+clickhouse,dim_airport,insert,0.0052,2000
+clickhouse,dim_date,insert,0.0037,731
+clickhouse,fact_flights,insert,3.7734,10000000

@@ -1,0 +1,8 @@
+EXPLAIN plan:
+Expression ((Project names + Projection))
+  Aggregating
+    Expression ((Before GROUP BY + Change column names to column identifiers))
+      ReadFromMergeTree (bench.fact_flights)
+
+system.query_log (read_rows, read_bytes, memory_usage, query_duration_ms):
+(10000000, 140000000, 65544, 27)

@@ -1,0 +1,8 @@
+Q1: postgres_rows=1 clickhouse_rows=1 postgres_sha256=2faf06b097c06edd clickhouse_sha256=2faf06b097c06edd [OK]
+Q2: postgres_rows=1 clickhouse_rows=1 postgres_sha256=878e42992d77cdca clickhouse_sha256=878e42992d77cdca [OK]
+Q3: postgres_rows=5000 clickhouse_rows=5000 postgres_sha256=e2a12de70a6d022e clickhouse_sha256=e2a12de70a6d022e [OK]
+Q4: postgres_rows=96 clickhouse_rows=96 postgres_sha256=23aa92848036628e clickhouse_sha256=23aa92848036628e [OK]
+Q5: postgres_rows=560 clickhouse_rows=560 postgres_sha256=82ed5b42992a4dda clickhouse_sha256=82ed5b42992a4dda [OK]
+Q6: postgres_rows=10 clickhouse_rows=10 postgres_sha256=7c72910cc1cef499 clickhouse_sha256=7c72910cc1cef499 [OK]
+Q7: postgres_rows=4800 clickhouse_rows=4800 postgres_sha256=48199498dcb37b89 clickhouse_sha256=48199498dcb37b89 [OK]
+Q8: postgres_rows=1982 clickhouse_rows=1982 postgres_sha256=b1210b11ab8dad16 clickhouse_sha256=b1210b11ab8dad16 [OK]

@@ -1,0 +1,16 @@
+Finalize Aggregate  (cost=197975.20..197975.21 rows=1 width=80) (actual time=424.349..429.380 rows=1 loops=1)
+  Buffers: shared hit=98072 read=15560 written=1
+  ->  Gather  (cost=197974.96..197975.17 rows=2 width=80) (actual time=424.264..429.365 rows=3 loops=1)
+        Workers Planned: 2
+        Workers Launched: 2
+        Buffers: shared hit=98072 read=15560 written=1
+        ->  Partial Aggregate  (cost=196974.96..196974.97 rows=1 width=80) (actual time=417.504..417.505 rows=1 loops=3)
+              Buffers: shared hit=98072 read=15560 written=1
+              ->  Parallel Seq Scan on fact_flights  (cost=0.00..155303.48 rows=4167148 width=13) (actual time=0.015..136.143 rows=3333333 loops=3)
+                    Buffers: shared hit=98072 read=15560 written=1
+Planning Time: 0.033 ms
+JIT:
+  Functions: 11
+  Options: Inlining false, Optimization false, Expressions true, Deforming true
+  Timing: Generation 0.664 ms (Deform 0.158 ms), Inlining 0.000 ms, Optimization 0.359 ms, Emission 6.935 ms, Total 7.958 ms
+Execution Time: 429.668 ms

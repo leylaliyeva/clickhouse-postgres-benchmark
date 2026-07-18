@@ -1,0 +1,7 @@
+# Generated CSV data (10M+ rows) — regenerated deterministically by `make generate`.
+data/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store

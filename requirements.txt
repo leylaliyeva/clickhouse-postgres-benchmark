@@ -1,0 +1,5 @@
+# Pinned so `make all` reproduces the same environment on any machine.
+numpy==1.26.4
+psycopg2-binary==2.9.9
+clickhouse-connect==0.7.19
+matplotlib==3.8.4
