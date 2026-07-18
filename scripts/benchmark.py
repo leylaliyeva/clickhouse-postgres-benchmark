@@ -239,6 +239,26 @@ def ram_total():
     return "unknown"
 
 
+def disk_type():
+    # Best-effort: covers this project's dev machine (macOS) and the common
+    # Linux case; anything else reports "unknown" rather than guessing.
+    if platform.system() == "Darwin":
+        out = shell_out(["diskutil", "info", "/"])
+        for line in out.splitlines():
+            if "Solid State" in line:
+                return "SSD" if "Yes" in line else "HDD"
+        return "unknown"
+    if platform.system() == "Linux":
+        out = shell_out(["lsblk", "-dn", "-o", "ROTA"])
+        first_line = out.splitlines()[0].strip() if out and out != "unknown" else ""
+        if first_line == "0":
+            return "SSD"
+        if first_line == "1":
+            return "HDD"
+        return "unknown"
+    return "unknown"
+
+
 def write_environment_info():
     lines = [
         f"generated_at: {datetime.now().isoformat()}",
@@ -248,6 +268,7 @@ def write_environment_info():
         f"cpu_count: {os.cpu_count()}",
         f"cpu_brand: {cpu_brand()}",
         f"ram_total: {ram_total()}",
+        f"disk_type: {disk_type()}",
     ]
     disk = shutil.disk_usage(REPO_ROOT)
     lines.append(f"disk_total: {disk.total / 1e9:.1f} GB")
